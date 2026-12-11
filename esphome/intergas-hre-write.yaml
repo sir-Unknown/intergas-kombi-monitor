@@ -1,0 +1,241 @@
+# Read-write add-on for intergas-hre-monitor.yaml: lets Home Assistant change a few boiler
+# parameters. Do not use this file on its own; use intergas-hre-monitor-rw.yaml, which combines both.
+#
+# What can be written, within the ranges of the installation manual (Kombi Kompakt HRE A, 7.2):
+#   Max. CV-aanvoertemperatuur (30-90, <= parameter 5.), Tapwatertemperatuur (40-65), Tapcomfort
+#   (Uit/Eco/Aan), parameter 3 max. CV-vermogen (20-100, >= c), 8 pompnadraaitijd CV (0-15),
+#   c min. toerental CV (20-50, <= 3), E min. aanvoertemperatuur OT-RF (10-60), P antipendeltijd
+#   (0-15), O. wachttijd CV-vraag (0-15), c. min. pompcapaciteit (15-100, <= 3.), 3. max.
+#   pompcapaciteit (15-100, >= c.).
+# Nothing else can be written (hre_write.h). Every change needs the switch "Schrijven toestaan"
+# (off at boot, off again after 5 minutes). The boiler does not confirm a write: the value is read
+# back and "Schrijfstatus" says Bevestigd or Mislukt.
+#
+# Confirmed on an HRE 28/24 A (IC3 V2.56): positions 3 and 38. Not confirmed: Tapcomfort Uit/Aan.
+# See docs/uncertainties.md (O8) before you use it.
+#
+# Limits. Every number below only accepts values between its limits: ESPHome rejects anything else
+# before the firmware sees it, and hre_write.h refuses it again. The defaults are the ranges of the
+# manual. Narrow them in the device file under `substitutions:` (hre_pNN_min / hre_pNN_max, NN is the
+# position), for example to keep the tap water between 50 and 60 degrees:
+#   hre_p03_min: 50
+#   hre_p03_max: 60
+# A limit wider than the manual is cut back to the manual's range (a warning is logged at boot). The
+# dependencies between parameters (c <= 3, 3 >= c, c. <= 3., 3. >= c., max. flow <= 5.) are always
+# checked by the firmware against the values read from the boiler.
+substitutions:
+  hre_p02_min: 30
+  hre_p02_max: 90
+  hre_p03_min: 40
+  hre_p03_max: 65
+  hre_p10_min: 20
+  hre_p10_max: 100
+  hre_p15_min: 0
+  hre_p15_max: 15
+  hre_p20_min: 20
+  hre_p20_max: 50
+  hre_p22_min: 10
+  hre_p22_max: 60
+  hre_p28_min: 0
+  hre_p28_max: 15
+  hre_p38_min: 0
+  hre_p38_max: 15
+  hre_p51_min: 15
+  hre_p51_max: 100
+  hre_p52_min: 15
+  hre_p52_max: 100
+esphome:
+  includes:
+    - intergas-kombi/esphome/hre_write.h
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: |-
+            // The poll loop in intergas-hre-monitor.yaml keeps these entities in line with the boiler.
+            hre::writable_publisher[2] = [](float v) { id(hre_w_p02).publish_state(v); };
+            hre::writable_publisher[3] = [](float v) { id(hre_w_p03).publish_state(v); };
+            hre::writable_publisher[10] = [](float v) { id(hre_w_p10).publish_state(v); };
+            hre::writable_publisher[15] = [](float v) { id(hre_w_p15).publish_state(v); };
+            hre::writable_publisher[20] = [](float v) { id(hre_w_p20).publish_state(v); };
+            hre::writable_publisher[22] = [](float v) { id(hre_w_p22).publish_state(v); };
+            hre::writable_publisher[28] = [](float v) { id(hre_w_p28).publish_state(v); };
+            hre::writable_publisher[38] = [](float v) { id(hre_w_p38).publish_state(v); };
+            hre::writable_publisher[51] = [](float v) { id(hre_w_p51).publish_state(v); };
+            hre::writable_publisher[52] = [](float v) { id(hre_w_p52).publish_state(v); };
+            hre::writable_publisher[1] = [](float v) {
+              if (hre::comfort_text(v) != nullptr)
+                id(hre_w_comfort).publish_state((size_t) v);  // index = 0/1/2 = Uit/Eco/Aan
+            };
+            hre::status_publisher = [](const std::string &s) { id(hre_write_status).publish_state(s); };
+            // Limits from the substitutions above; hre_write.h never allows more than the manual.
+            auto limit = [](uint8_t pos, int lo, int hi) {
+              if (!hre::set_limits(pos, lo, hi))
+                ESP_LOGW("hre", "Limits %d-%d for position %u do not fit the manual's range; cut back to %d-%d", lo, hi,
+                         (unsigned) pos, hre::effective_min(*hre::find_writable(pos)),
+                         hre::effective_max(*hre::find_writable(pos)));
+            };
+            limit(2, ${hre_p02_min}, ${hre_p02_max});
+            limit(3, ${hre_p03_min}, ${hre_p03_max});
+            limit(10, ${hre_p10_min}, ${hre_p10_max});
+            limit(15, ${hre_p15_min}, ${hre_p15_max});
+            limit(20, ${hre_p20_min}, ${hre_p20_max});
+            limit(22, ${hre_p22_min}, ${hre_p22_max});
+            limit(28, ${hre_p28_min}, ${hre_p28_max});
+            limit(38, ${hre_p38_min}, ${hre_p38_max});
+            limit(51, ${hre_p51_min}, ${hre_p51_max});
+            limit(52, ${hre_p52_min}, ${hre_p52_max});
+
+interval:
+  - interval: 200ms
+    then:
+      - lambda: |-
+          hre::write_verify_timeout(millis());
+          hre::publish_status();
+
+# Shared entity settings. Hidden key (leading dot): ESPHome ignores it, the anchor stays usable.
+.hre_write_templates:
+  write_number: &write_number
+    platform: template
+    entity_category: config
+    mode: box
+    step: 1
+
+switch:
+  - platform: template
+    id: hre_write_allowed
+    name: Schrijven toestaan
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    entity_category: config
+    icon: mdi:shield-check
+    turn_on_action:
+      - script.execute: hre_write_timeout
+    turn_off_action:
+      - script.stop: hre_write_timeout
+
+# The switch turns itself off after 5 minutes.
+script:
+  - id: hre_write_timeout
+    mode: restart
+    then:
+      - delay: 5min
+      - switch.turn_off: hre_write_allowed
+
+text_sensor:
+  - platform: template
+    id: hre_write_status
+    name: Schrijfstatus
+    entity_category: diagnostic
+
+select:
+  - platform: template
+    id: hre_w_comfort
+    name: Tapcomfort instellen
+    entity_category: config
+    options: [Uit, Eco, Aan]   # 0/1/2 from IDS; Eco = 1 seen on the boiler, Uit and Aan not confirmed
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(1, hre::comfort_value(x), id(hre_write_allowed).state))
+            hre::republish_writable(1);
+
+number:
+  - <<: *write_number
+    id: hre_w_p02
+    name: Max. CV-aanvoertemperatuur instellen
+    unit_of_measurement: "°C"
+    min_value: ${hre_p02_min}
+    max_value: ${hre_p02_max}
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(2, (int) lroundf(x), id(hre_write_allowed).state))
+            hre::republish_writable(2);
+  - <<: *write_number
+    id: hre_w_p03
+    name: Tapwatertemperatuur instellen
+    unit_of_measurement: "°C"
+    min_value: ${hre_p03_min}
+    max_value: ${hre_p03_max}
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(3, (int) lroundf(x), id(hre_write_allowed).state))
+            hre::republish_writable(3);
+  - <<: *write_number
+    id: hre_w_p10
+    name: Parameter 3 max. CV-vermogen instellen
+    unit_of_measurement: "%"
+    min_value: ${hre_p10_min}
+    max_value: ${hre_p10_max}
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(10, (int) lroundf(x), id(hre_write_allowed).state))
+            hre::republish_writable(10);
+  - <<: *write_number
+    id: hre_w_p15
+    name: Parameter 8 pompnadraaitijd CV instellen
+    unit_of_measurement: "min"
+    min_value: ${hre_p15_min}
+    max_value: ${hre_p15_max}
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(15, (int) lroundf(x), id(hre_write_allowed).state))
+            hre::republish_writable(15);
+  - <<: *write_number
+    id: hre_w_p20
+    name: Parameter c min. toerental CV instellen
+    unit_of_measurement: "%"
+    min_value: ${hre_p20_min}
+    max_value: ${hre_p20_max}
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(20, (int) lroundf(x), id(hre_write_allowed).state))
+            hre::republish_writable(20);
+  - <<: *write_number
+    id: hre_w_p22
+    name: Parameter E min. aanvoertemperatuur OT-RF instellen
+    unit_of_measurement: "°C"
+    min_value: ${hre_p22_min}
+    max_value: ${hre_p22_max}
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(22, (int) lroundf(x), id(hre_write_allowed).state))
+            hre::republish_writable(22);
+  - <<: *write_number
+    id: hre_w_p28
+    name: Parameter P antipendeltijd instellen
+    unit_of_measurement: "min"
+    min_value: ${hre_p28_min}
+    max_value: ${hre_p28_max}
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(28, (int) lroundf(x), id(hre_write_allowed).state))
+            hre::republish_writable(28);
+  - <<: *write_number
+    id: hre_w_p38
+    name: Parameter O. wachttijd CV-vraag instellen
+    unit_of_measurement: "min"
+    min_value: ${hre_p38_min}
+    max_value: ${hre_p38_max}
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(38, (int) lroundf(x), id(hre_write_allowed).state))
+            hre::republish_writable(38);
+  - <<: *write_number
+    id: hre_w_p51
+    name: Parameter c. min. pompcapaciteit instellen
+    unit_of_measurement: "%"
+    min_value: ${hre_p51_min}
+    max_value: ${hre_p51_max}
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(51, (int) lroundf(x), id(hre_write_allowed).state))
+            hre::republish_writable(51);
+  - <<: *write_number
+    id: hre_w_p52
+    name: Parameter 3. max. pompcapaciteit instellen
+    unit_of_measurement: "%"
+    min_value: ${hre_p52_min}
+    max_value: ${hre_p52_max}
+    set_action:
+      - lambda: |-
+          if (!hre::request_write(52, (int) lroundf(x), id(hre_write_allowed).state))
+            hre::republish_writable(52);

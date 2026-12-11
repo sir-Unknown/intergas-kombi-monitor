@@ -1,106 +1,134 @@
-# Home-Assistant Intergas Central Heating monitor/controller
+# Home Assistant Intergas Kombi Kompakt HRE monitor
 
-This project provides the necessary tools and scripts to monitor/control a Intergas
-central heating system via the IDS diagnosis interface.
+Monitor for an Intergas **Kombi Kompakt HRE** (24/18 A, 28/24 A, 36/30 A, 36/48 A) via
+the IDS diagnostic interface (connector **X5**, "Computer interface"). An ESP32 is connected
+through optocouplers to the burner control board and publishes the boiler data to Home Assistant
+via ESPHome.
 
-It connects an ESP32 NodeMCU board through optocouplers to the burner control
-board of the Intergas Xtreme. From there detailed statistics are published to
-Home Assistant for accurate monitoring/controlling of the device.
+There are two variants. Pick one:
 
-This project has only been qualified with a Intergas Xtreme 36 central heater.
+| Variant | Configuration | What it does |
+|---|---|---|
+| **Read-only** | [esphome/intergas-hre-monitor.yaml](./esphome/intergas-hre-monitor.yaml) | Only reads. The firmware contains no write command: it cannot change anything on the boiler. |
+| **Read-write** | [esphome/intergas-hre-monitor-rw.yaml](./esphome/intergas-hre-monitor-rw.yaml) | Everything of the read-only variant, plus a few boiler settings that Home Assistant can change, behind a switch. See [docs/04-read-write.md](./docs/04-read-write.md). |
 
-## Features:
+Neither variant ever sends the burner test programs or clears counters.
 
-This project allows deep monitoring/controlling of all internal metrics/settings of the Intergas Xtreme.
-(Screenshots below only show a subset of he possible settings, full list can be found [here](./esphome/intergas-xtreme-monitor.yaml#L83))
+The protocol, hardware details, sources and open questions are documented in
+[docs](./docs/README.md).
 
-<img src="./images/deep-monitoring.png">
+<!-- toc -->
+**Contents**
 
+- [Origin and differences from the original](#origin-and-differences-from-the-original)
+- [What is published](#what-is-published)
+- [Physical connection](#physical-connection)
+- [Schematics](#schematics)
+- [Getting started](#getting-started)
+- [Documentation](#documentation)
+- [External references](#external-references)
+- [Final Note](#final-note)
+<!-- tocstop -->
 
-It also aenables control of all configuration settings of the Intergas Xtreme via Home-Assistant,
-including all 'Expert Settings'. This enables keeping track of these settings over time, and easy revert back
-to older settings.
-<img src="./images/parameter-control-via-home-assistant.png">
+## Origin and differences from the original
 
-# Home Assistant
-The connection to Home Assistant is done via ESPHome and Wifi.
+This project is a fork of [little-chef/intergas-xtreme-monitor](https://github.com/little-chef/intergas-xtreme-monitor)
+by Remy ("little chef") and contributors. Many thanks for the original idea, the adapter design
+(schematic, parts list, [docs/01-build-guide.md](./docs/01-build-guide.md)) and the Xtreme firmware that this work started from. The
+adapter hardware is the original design, unchanged. The project stays under the same license
+([GPL-3.0](./LICENSE)). Nothing in this fork is endorsed by the original author.
 
-# New to electronics?
+| | Original (`intergas-xtreme-monitor`) | This fork (`intergas-kombi-monitor`) |
+|---|---|---|
+| Boiler | Intergas **Xtreme** | Intergas **Kombi Kompakt HRE** (24/18 A, 28/24 A, 36/30 A, 36/48 A) |
+| Connector | X14 | X5 ("Computer interface"), measured pinout and wiring map in [docs/02-hardware.md](./docs/02-hardware.md) |
+| Protocol | IDS X Range: XOR checksum, `H0`–`H7`, `D2`, `V0`–`V?` | IDS for the HRE: no checksum, 32-byte replies, `S?`, `S2`, `HN`, `V?`, `V1`; decoders checked against the behaviour of IDS v1.83 ([verification.md](./docs/verification.md)) |
+| Firmware | One custom component (`IntergasXtremeMonitor.cpp/.h`) | Separate HRE implementation in [hre_ids.h](./esphome/hre_ids.h), no shared code with the Xtreme firmware |
+| Reading | Xtreme metrics | Everything IDS v1.83 shows for the HRE, including return sensor S2, tap flow, gas and water meters, fault counters and all 63 parameters |
+| Writing | All settings, including expert settings | **Read-only by default** (the firmware contains no write command). The optional read-write variant changes only 11 settings, each with limits, a read-back check, and an enable switch that turns itself off after 5 minutes |
+| Not sent, ever | – | Burner test programs and counter resets |
+| Updates | OTA password | Encrypted OTA with the API key, no separate OTA password |
+| Extras | – | Optional [NTC inputs](./docs/05-ntc-inputs.md), a read-only probe configuration for a first link test, a PC test for the write logic, analysis and sources in [docs](./docs/README.md) |
+| Requirements | – | ESPHome 2026.10.0 or newer; ESP32 chip revision 3.1 or newer (see [Physical connection](#physical-connection)) |
 
-> **Step-by-step build guide: [GUIDE.md](./GUIDE.md).** It walks through a perfboard (prototyping PCB board) build
-> with a shopping list, every connection by component and pin, and a read-only first software test.
+The original firmware for the Xtreme is kept unchanged in [backup/xtreme](./backup/xtreme/esphome/) and is
+**not** suitable for the HRE. For an Xtreme, use the original project.
 
-# Physical connection
+## What is published
 
-Prerequisites for the physical connection:
-* Cable required that connect to the X14 connector of the burner control board.
-  The type of connector is a Molex Mini-Fit, Jr. connector housing with female
-  terminals.
+Everything Intergas Diagnostic Software v1.83 reads over the cable, read only:
 
-  For reference, the connector is:
-  * [Molex part number 39-01-2200](https://www.conrad.nl/p/molex-39012040-mini-fit-jr-receptacle-housing-dual-row-4-circuits-ul-94v-2-natural-2448286), and
-  * [the terminals are Molex part number 5556](https://www.conrad.nl/p/molex-39000078-100-pcs-mini-fit-female-crimp-terminal-tin-sn-over-copper-cu-plated-brass-16-awg-bag-2448254).
+- Temperatures: flow sensor S1, flow temperature (as shown on the display), return S2, hot water
+  S3, optional S4 and outside sensor, requested flow temperature, room setpoint/temperature/override
+  from the room thermostat (zone 1 and 2), outside temperature override.
+- CV water pressure, fan speed (set/actual), fan and pump PWM, ionisation current, tap flow.
+- Operating state, active fault code, pump/gas valve/ignition/flame/three-way valve, OpenTherm and
+  on/off thermostat inputs, RF thermostat status.
+- Operating hours and counters, gas meters CV/DHW and water meter (IC3 burner control), fault
+  counters per fault code.
+- All 63 parameters (positions 0-62) as separate sensors with their IDS names, including the
+  installer parameters of the manual.
+- Burner control diagnostics: hardware/software release, checksums, production code, load, mains
+  frequency.
 
-  This is also the same type of connector you can find on old ATX Power Supplies.
+The decoders have been compared field by field with the behaviour of the original IDS v1.83, see
+[docs/verification.md](./docs/verification.md). They have been tested on one boiler (HRE 28/24 A,
+burner control IC3 V2.56): `REV`, `S?`, `S2`, `V?`, `V1`, `HN` and `EN` return 32 bytes and decode
+plausibly. The comparison with the boiler display is still open.
 
-* As opto coupler we use the [4N25](https://www.conrad.nl/p/lite-on-optocoupler-fototransistor-4n25-dip-6-transistor-dc-1127375) type.
+## Physical connection
 
-* As controller we use:
-  * a [NodeMCU-32s (ESP32)](https://docs.platformio.org/en/latest/boards/espressif32/nodemcu-32s.html) Development board
+The adapter is described step by step in [docs/01-build-guide.md](./docs/01-build-guide.md) (written for the Xtreme X14
+connector; the adapter is the same). For the HRE read
+[docs/02-hardware.md](./docs/02-hardware.md) first: it covers connector X5, how to identify the
+pins and the signal voltage by measurement, and one preparation while soldering.
 
+* Connector: Molex Mini-Fit Jr 2×2 housing with female terminals, the same type as on old ATX
+  power supplies ([housing 39-01-2040](https://www.conrad.nl/p/molex-39012040-mini-fit-jr-receptacle-housing-dual-row-4-circuits-ul-94v-2-natural-2448286),
+  [terminals 5556](https://www.conrad.nl/p/molex-39000078-100-pcs-mini-fit-female-crimp-terminal-tin-sn-over-copper-cu-plated-brass-16-awg-bag-2448254)).
+* Optocouplers: [4N25](https://www.conrad.nl/p/lite-on-optocoupler-fototransistor-4n25-dip-6-transistor-dc-1127375).
+* Controller: [NodeMCU-32S (ESP32)](https://docs.platformio.org/en/latest/boards/espressif32/nodemcu-32s.html)
+  or any ESP32-WROOM-32 board with GPIO16/17. The firmware requires chip revision 3.1 or newer;
+  for older chips remove the `advanced:` block under `esp32: framework:` in the configuration.
+* Power the ESP from its own USB supply, never from X5.
 
-# Schematics design
+## Schematics
 
-Schematics of the IDS adapter is designed with KiCad.
-<img src="./images/schematic.png">
+The adapter schematic is designed with KiCad.
+<img src="./images/adapter-schematic.png">
 
+## Getting started
 
-# Cabling
-The intergas heater provides a 5V power supply via the X14 connector, but the datalines require 3,3V.
+1. Build the adapter: [docs/01-build-guide.md](./docs/01-build-guide.md), then measure X5 on your boiler
+   ([docs/02-hardware.md](./docs/02-hardware.md)).
+2. Check the link with the read-only probe: [esphome/intergas-hre-probe.yaml](./esphome/intergas-hre-probe.yaml).
+3. Install the firmware in ESPHome: [docs/03-installation.md](./docs/03-installation.md).
+4. Optional: [read-write variant](./docs/04-read-write.md) and [NTC inputs](./docs/05-ntc-inputs.md).
 
-|<img src="./images/pinout-X14.png" height="300">|<img src="./images/X14.png" height="300">|
+## Documentation
 
+The full index is [docs/README.md](./docs/README.md).
 
-# SW Installation
+| Topic | Document |
+|---|---|
+| Build the adapter | [docs/01-build-guide.md](./docs/01-build-guide.md), [docs/02-hardware.md](./docs/02-hardware.md) |
+| Install the firmware | [docs/03-installation.md](./docs/03-installation.md) |
+| Change boiler settings from Home Assistant | [docs/04-read-write.md](./docs/04-read-write.md) |
+| NTC inputs | [docs/05-ntc-inputs.md](./docs/05-ntc-inputs.md) |
+| Protocol and decoding | [docs/protocol.md](./docs/protocol.md), [docs/verification.md](./docs/verification.md) |
+| Open questions, sources | [docs/uncertainties.md](./docs/uncertainties.md), [docs/sources.md](./docs/sources.md) |
 
-Here are the installation steps for the software in ESPHome:
-* First install the ESPHome toolset on Home Assistant via the Addon Store.
-* Open an SSH session to your Home-Assistant instance, then
-  ```
-  $ cd config
-  $ git clone https://github.com/little-chef/intergas-xtreme-monitor.git esphome/intergas-xtreme
-  $ echo '<<: !include intergas-xtreme/esphome/intergas-xtreme-monitor.yaml' > esphome/intergas-xtreme-monitor.yaml
-  ```
-  Next create the config/secrets.yaml file and add the following lines:
-  ```
-  esphome_hassio_api_encryption_key: my-32-byte-base64-encryption-key
-  esphome_hassio_ota_pw: my-very-secure-ota-pw
-  esphome_wifi_network_ssid: my-wifi-access-point
-  esphome_wifi_network_password: my-wifi-password
-  esphome_wifi_ap_fallback_password: my-fallback-password
-  ```
-  The api_encryption key is explained here: https://esphome.io/components/api.html?highlight=randomly%20generated
+The documentation is in English. The entity names the firmware creates in Home Assistant are Dutch (for
+example "Retourtemperatuur S2", "Branderstarts", "Schrijven toestaan"), as are the labels of the IDS software
+they come from.
 
-* Go to the ESPHome dashboard on Home Assistant, the new device should be visible. From
-  here you can compile the firmware for the NodeMCU, and install it to NodeMCU device.
-* Once the device is running, a new notification will pop up to register the device to your
-  Home Assistant instance. Complete that procedure.
-* After everything is successful, the metrics will become visible on the Home Assistant Dashboard.
+## External references
 
-# External references:
+All sources (Intergas Diagnostic Software v1.83, installation manual, forum threads and community
+projects) are listed with what was taken from them in [docs/sources.md](./docs/sources.md).
 
-The code and content have been inspired by these public sources:
-* https://github.com/keesma/Intergas-Central-Heating-Monitor-Homie
-* https://www.circuitsonline.net/forum/view/80667/last
-* https://github.com/rickvanderzwet/IntergasBoilerReader
-* https://github.com/Meewis/ESP8266_MQTT_INTERGAS
-* https://gathering.tweakers.net/forum/list_messages/2056344
-* https://theintergasshop.co.uk/content/181-intergas-boiler-manuals -> IDS X Range Software
+## Final Note
 
-# Final Note:
-
-Note that nothing in this project is supported by Intergas, neither is
-there any guarantee that the provided materials will work in your environment.
-Be aware that making mistakes in setting up the project may damage your heater
-or void your warranty. Use of anything provided of this project is at your own
-risk.
+Nothing in this project is supported by Intergas, and there is no guarantee that it works in your
+environment. Mistakes while connecting the adapter may damage your boiler or void your warranty.
+Use at your own risk.

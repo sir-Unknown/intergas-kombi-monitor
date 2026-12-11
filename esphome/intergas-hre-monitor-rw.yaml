@@ -1,0 +1,10 @@
+# READ-WRITE variant of the Intergas HRE monitor: everything in intergas-hre-monitor.yaml, plus
+# the parameters Home Assistant can change (intergas-hre-write.yaml, behind the switch
+# "Schrijven toestaan"). For a monitor that can never write, use intergas-hre-monitor.yaml.
+#
+# Use it as a package in config/esphome/intergas-hre-monitor.yaml:
+#   packages:
+#     hre: !include intergas-kombi/esphome/intergas-hre-monitor-rw.yaml
+packages:
+  monitor: !include intergas-hre-monitor.yaml
+  write: !include intergas-hre-write.yaml

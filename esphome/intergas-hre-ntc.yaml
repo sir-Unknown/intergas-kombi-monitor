@@ -1,0 +1,125 @@
+# Optional: the three NTC inputs of the adapter (docs/02-hardware.md, "NTC's").
+#
+#   GPIO32 -[ 10 kOhm ]-+- GPIO33 (NTC 1)     per input: supply -> R -> measuring point -> NTC -> GND
+#                       +-[ NTC ]- GND         NTC 10 kOhm at 25 C, B = 3435
+#   GPIO32 is the switched supply of the three dividers, GPIO34 = NTC 3, GPIO35 = NTC 2.
+#
+# Use as a package next to the main configuration, see README "Optional: three NTC inputs".
+# Plain ESPHome components only (adc, resistance, ntc); no external component. No 2-point
+# calibration: the temperatures are as accurate as the NTC and the 10 kOhm resistors.
+#
+# The supply is only on while measuring (self-heating): every 10 s it is switched on, 200 ms
+# later the three inputs are read and it is switched off again.
+#
+# Only GPIO32..35 (ADC1) can be used: ADC2 does not work while Wi-Fi is on.
+output:
+  - platform: gpio
+    id: ntc_supply
+    pin: GPIO32
+
+interval:
+  - interval: 10s
+    then:
+      - output.turn_on: ntc_supply
+      - delay: 200ms
+      - component.update: ntc_adc_1
+      - component.update: ntc_adc_2
+      - component.update: ntc_adc_3
+      - output.turn_off: ntc_supply
+
+sensor:
+  # NTC 1 (GPIO33)
+  - platform: adc
+    id: ntc_adc_1
+    pin: GPIO33
+    attenuation: 12dB
+    samples: 16
+    sampling_mode: avg
+    update_interval: never
+    internal: true
+  - platform: resistance
+    id: ntc_resistance_1
+    sensor: ntc_adc_1
+    configuration: DOWNSTREAM
+    resistor: 10kOhm
+    reference_voltage: 3.3V
+    internal: true
+  - platform: ntc
+    sensor: ntc_resistance_1
+    name: "NTC 1 (GPIO33)"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    calibration:
+      b_constant: 3435
+      reference_resistance: 10kOhm
+      reference_temperature: 25°C
+    filters:
+      - or:
+          - delta: 0.05
+          - throttle: 60s
+
+  # NTC 2 (GPIO35)
+  - platform: adc
+    id: ntc_adc_2
+    pin: GPIO35
+    attenuation: 12dB
+    samples: 16
+    sampling_mode: avg
+    update_interval: never
+    internal: true
+  - platform: resistance
+    id: ntc_resistance_2
+    sensor: ntc_adc_2
+    configuration: DOWNSTREAM
+    resistor: 10kOhm
+    reference_voltage: 3.3V
+    internal: true
+  - platform: ntc
+    sensor: ntc_resistance_2
+    name: "NTC 2 (GPIO35)"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    calibration:
+      b_constant: 3435
+      reference_resistance: 10kOhm
+      reference_temperature: 25°C
+    filters:
+      - or:
+          - delta: 0.05
+          - throttle: 60s
+
+  # NTC 3 (GPIO34)
+  - platform: adc
+    id: ntc_adc_3
+    pin: GPIO34
+    attenuation: 12dB
+    samples: 16
+    sampling_mode: avg
+    update_interval: never
+    internal: true
+  - platform: resistance
+    id: ntc_resistance_3
+    sensor: ntc_adc_3
+    configuration: DOWNSTREAM
+    resistor: 10kOhm
+    reference_voltage: 3.3V
+    internal: true
+  - platform: ntc
+    sensor: ntc_resistance_3
+    name: "NTC 3 (GPIO34)"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    calibration:
+      b_constant: 3435
+      reference_resistance: 10kOhm
+      reference_temperature: 25°C
+    filters:
+      - or:
+          - delta: 0.05
+          - throttle: 60s
