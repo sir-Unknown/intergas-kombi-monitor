@@ -14,6 +14,11 @@ packages:
   ntc: !include intergas-kombi/esphome/intergas-hre-ntc.yaml
 ```
 
+The sensors used are NTC 10 kΩ, B = 3435 pipe-clamp probes (AliExpress "NTC temperature sensor
+G12/G18", variant G18, 10K; see [01-build-guide.md](./01-build-guide.md#where-to-buy) for the link and for
+the Reichelt alternative). Any NTC with 10 kΩ at 25 °C and B = 3435 works; for another B value change
+it in `esphome/intergas-hre-ntc.yaml`.
+
 This gives the sensors `NTC 1 (GPIO33)`, `NTC 2 (GPIO35)` and `NTC 3 (GPIO34)`. There is no
 calibration: the readings are as accurate as the NTCs and the 10 kΩ resistors.
 

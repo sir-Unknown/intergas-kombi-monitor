@@ -119,6 +119,18 @@ The female headers, the spare resistors (150 Ω, 2.2 kΩ) and the cable are not 
 the ESP32 if you already have one. You also need a USB power supply (any 5 V phone charger) and a
 matching USB cable for the ESP at the boiler.
 
+Optional, for the three NTC inputs ([05-ntc-inputs.md](./05-ntc-inputs.md)):
+
+| Ref | Qty | Shop | Link |
+|---|---|---|---|
+| NTC 1–3 | 3 | AliExpress | [NTC temperature sensor G12/G18, pipe-clamp type](https://nl.aliexpress.com/item/1005006046162256.html): choose variant **G18, 10K** (NTC 10 kΩ, B = 3435) |
+| R5–R7 | 3 | any | 10 kΩ, 1 %, metal film (the same series as R1/R3) |
+
+Reichelt does not sell this clamp-on probe with cable. The closest it has is the bare glass NTC element
+[VARIOHM ENTC-G1B-10K3435-1](https://www.reichelt.com/nl/nl/shop/product/thermistor_ntc_-40_tot_250_c_-350473)
+(`ENTC-10K3435-1`: 10 kΩ, ±1 %, "3435" in the type number): it has no housing or cable, so you would have to
+mount and insulate it yourself.
+
 The schematic also shows an **RJ45** connector (an optional way to run the boiler cable over a
 network cable) and an optional block with three DS18B20 temperature sensors. You don't need
 either; see [The optional part](#the-optional-part-of-the-schematic) at the end.
