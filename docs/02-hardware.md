@@ -95,11 +95,11 @@ Otherwise unchanged: U1/U3 4N25, Q1/Q2 BC337, R2/R4 220 Ω, R1/R3 1 kΩ, C1 22 �
 
 ### Drawing: HRE with the ESP on the board
 
-![Perfboard layout of the HRE adapter with the ESP32 on female headers and three NTC inputs](../images/adapter-perfboard-hre-x5-generic.svg)
+![Perfboard layout of the HRE adapter with the ESP32 on female headers and three NTC inputs](../images/adapter-perfboard-hre-x5-differences-from-xtreme.svg)
 
-This drawing is general: what depends on the X5 measurement is in a yellow ring. If X5 measures 3.3 V on
-V+, TX and RX (as on the measured HRE 28/24 A from 2026), use the finished version
-without choices: [adapter-perfboard-hre-x5-3v3.svg](../images/adapter-perfboard-hre-x5-3v3.svg)
+This drawing shows what differs from the Xtreme layout: what depends on the X5 measurement is in a
+yellow ring. If X5 measures 3.3 V on V+, TX and RX (as on the measured HRE 28/24 A from 2026), use the
+version without choices: [adapter-perfboard-hre-x5-3v3.svg](../images/adapter-perfboard-hre-x5-3v3.svg)
 (bridge wire on U2 OUT, R1 1 kΩ, Block 6 with 3.3 V).
 
 Same circuit and parts as in the [build guide](./01-build-guide.md), with the

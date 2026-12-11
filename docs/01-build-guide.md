@@ -67,13 +67,13 @@ older sources describe 5 V. Two parts depend on what *your* boiler shows, so mea
 
 | V+ | TX at rest | What to build |
 |---|---|---|
-| about 3.3 V | about 3.3 V | Bridge wire on U2 OUT, R1 = 1 kΩ. This is the finished map [adapter-perfboard-hre-x5-3v3.svg](../images/adapter-perfboard-hre-x5-3v3.svg) (measured on an HRE 28/24 A from 2026) |
+| about 3.3 V | about 3.3 V | Bridge wire on U2 OUT, R1 = 1 kΩ. This is the map [adapter-perfboard-hre-x5-3v3.svg](../images/adapter-perfboard-hre-x5-3v3.svg) (measured on an HRE 28/24 A from 2026) |
 | about 5 V | about 3.3 V | Bridge wire on U2 OUT, R1 = 1 kΩ |
 | about 5 V | about 5 V | Bridge wire on U2 IN, R1 probably 2.2 kΩ (check at the bench) |
 | anything else | | Don't connect; find out why first |
 
-If you can't measure yet, build the general map
-[adapter-perfboard-hre-x5-generic.svg](../images/adapter-perfboard-hre-x5-generic.svg): it marks with a
+If you can't measure yet, build the differences map
+[adapter-perfboard-hre-x5-differences-from-xtreme.svg](../images/adapter-perfboard-hre-x5-differences-from-xtreme.svg): it marks with a
 yellow ring everything that depends on the measurement. Build as in Block 1, so you can still
 change it afterwards without rebuilding.
 
@@ -195,11 +195,12 @@ coloured line is one connection. Make each line with a piece of insulated wire, 
 part's leg over to its neighbour underneath and solder them together. The labels in the drawings
 are in English; the quadrant layout is explained in [02-hardware.md](./02-hardware.md#drawing-hre-with-the-esp-on-the-board).
 
-![Perfboard layout of the IDS adapter for the HRE, with the ESP32 on the board](../images/adapter-perfboard-hre-x5-generic.svg)
+![Perfboard layout of the IDS adapter for the HRE with X5 at 3.3 V, with the ESP32 on the board](../images/adapter-perfboard-hre-x5-3v3.svg)
 
-This is the general map: what depends on your X5 measurement is marked with a yellow ring. For a
-boiler that measures 3.3 V on X5, use the finished version
-[adapter-perfboard-hre-x5-3v3.svg](../images/adapter-perfboard-hre-x5-3v3.svg).
+This map assumes X5 measures 3.3 V (bridge wire on U2 OUT, R1 = 1 kΩ). If your boiler differs, or you
+have not measured yet, use the
+[differences map](../images/adapter-perfboard-hre-x5-differences-from-xtreme.svg): it marks with a
+yellow ring everything that depends on the X5 level.
 
 Note that **U3 is turned around** compared to U1 (its dot is at the bottom-right), and **Q2's
 flat face points up** while Q1's points down. That keeps the wires short.

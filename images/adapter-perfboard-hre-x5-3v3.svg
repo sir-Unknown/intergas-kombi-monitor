@@ -331,20 +331,20 @@
   <text x="70" y="930" class="lbl" style="fill:#5d6670">Top view, perfboard 100 × 100 mm, 2.54 mm pitch. Hollow circles: pins that are not connected.</text>
 
   <!-- notes -->
-  <text x="70" y="962" class="title">HRE with X5 at 3.3 V (measured on an HRE 28/24 A from 2026): build it like this</text>
+  <text x="70" y="962" class="title">HRE with X5 at 3.3 V (as measured on an HRE 28/24 A from 2026): build it like this</text>
   <text x="70" y="984" class="note"><tspan class="note-b">Order:</tspan> solder everything → Blocks 5 and 6 of 01-build-guide.md, boiler side powered with 3.3 V →</text>
   <text x="70" y="1002" class="note">connect to X5 → first the probe (esphome/intergas-hre-probe.yaml), only then the full firmware.</text>
   <text x="70" y="1026" class="note"><tspan class="note-b">1</tspan>  Separate bridge wire from U2 OUT to the 3.3 V wire. U2 gets 3.3 V on IN and works in dropout;</text>
   <text x="70" y="1044" class="note">    the boiler side then gets ≈ 3.0–3.2 V (derived, not measured). Block 6 shows whether that is enough.</text>
   <text x="70" y="1066" class="note"><tspan class="note-b">2</tspan>  C1 + directly on the OUT leg of U2 (bend the leg over), not on the 3.3 V wire.</text>
   <text x="70" y="1088" class="note"><tspan class="note-b">3</tspan>  R1 1 kΩ.</text>
-  <text x="70" y="1110" class="note"><tspan class="note-b">4, 5</tspan>  Don't cut R2/R4 legs short: Block 6 too low → 150 Ω; if that doesn't help, bridge wire to U2 IN.</text>
+  <text x="70" y="1110" class="note"><tspan class="note-b">4, 5</tspan>  Don't cut R2/R4 legs short: if Block 6 measures too low, they become 150 Ω.</text>
   <text x="70" y="1132" class="note"><tspan class="note-b">6</tspan>  Don't solder the ESP. Put 2 female headers (1 × 15) on the ESP, set the whole into the board and solder only</text>
   <text x="70" y="1150" class="note">    the headers. The row spacing is then right by itself. The ESP lies entirely within the board edge.</text>
   <text x="70" y="1172" class="note"><tspan class="note-b">7</tspan>  The GND wire and the four NTC wires run under the ESP: lay them before the ESP goes in.</text>
   <text x="70" y="1194" class="note"><tspan class="note-b">8</tspan>  NTCs, optional and can be added later: R5–R7 10 kΩ 1 %, NTC 10 kΩ / B 3435 between NTCx and GND.</text>
   <text x="70" y="1212" class="note">    Supply GPIO32 (on only while measuring), measure on GPIO33, 35 and 34 (ADC1; ADC2 does not work with Wi-Fi).</text>
-  <text x="70" y="1230" class="note">    The radiator_ntc component currently reads 2 inputs; NTC3 follows when the component is adapted.</text>
+  <text x="70" y="1230" class="note">    All three inputs are read by esphome/intergas-hre-ntc.yaml.</text>
   <text x="70" y="1254" class="note"><tspan class="note-b">9</tspan>  X5 cable: fix the jacket with a cable tie through two holes in the board; the cores to the four stubs.</text>
   <text x="70" y="1276" class="note"><tspan class="note-b">10</tspan>  X5 cable, NTC cables and USB-C cable together through one opening at the bottom of the enclosure (gland with</text>
   <text x="70" y="1294" class="note">    multi-hole insert, or slot with grommet). Secure the cables inside the box so that pull does not reach the board.</text>

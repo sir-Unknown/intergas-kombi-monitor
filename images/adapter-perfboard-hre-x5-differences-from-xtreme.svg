@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1510" width="900" height="1510" role="img" aria-label="Perfboard layout of the IDS adapter for the Intergas Kombi Kompakt HRE (X5) on a 100 x 100 mm perfboard, in four quadrants: top-left the boiler side (LP2950, C1, Q1, R2, R1), top-right the ESP side of the optocouplers (R3, R4, Q2), bottom-right the ESP32 (Joy-IT NodeMCU ESP32 USB-C) on female headers, entirely within the board edge, bottom-left three optional NTC inputs with 10 kOhm resistors and a screw terminal. Only the two 4N25 optocouplers bridge the L-shaped isolation around the boiler side. Around the board the enclosure is drawn schematically: X5 cable, NTC cables and USB-C cable go together through one opening at the bottom. Numbered markers refer to the notes below the drawing; yellow rings mark what is soldered only after measuring X5.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1510" width="900" height="1510" role="img" aria-label="Perfboard layout of the IDS adapter for the Intergas Kombi Kompakt HRE (X5), showing what differs from the Xtreme adapter, on a 100 x 100 mm perfboard, in four quadrants: top-left the boiler side (LP2950, C1, Q1, R2, R1), top-right the ESP side of the optocouplers (R3, R4, Q2), bottom-right the ESP32 (Joy-IT NodeMCU ESP32 USB-C) on female headers, entirely within the board edge, bottom-left three optional NTC inputs with 10 kOhm resistors and a screw terminal. Only the two 4N25 optocouplers bridge the L-shaped isolation around the boiler side. Around the board the enclosure is drawn schematically: X5 cable, NTC cables and USB-C cable go together through one opening at the bottom. Numbered markers refer to the notes below the drawing; yellow rings mark what is soldered only after measuring X5.">
   <style>
     .w{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
     .n3v3{stroke:#c2410c} .ngnd{stroke:#1f2937} .n5v{stroke:#b45309} .ntx{stroke:#15803d}
@@ -338,7 +338,7 @@
   <text x="70" y="930" class="lbl" style="fill:#5d6670">Top view, perfboard 100 × 100 mm, 2.54 mm pitch. Hollow circles: pins that are not connected.</text>
 
   <!-- notes -->
-  <text x="70" y="962" class="title">HRE: what differs from the standard layout</text>
+  <text x="70" y="962" class="title">HRE: what differs from the Xtreme layout (X5 level decides the yellow parts)</text>
   <text x="70" y="984" class="note"><tspan class="note-b">Order:</tspan> solder everything except what is in a yellow ring → measure X5 on the boiler →</text>
   <text x="70" y="1002" class="note">solder the yellow-ringed parts → Blocks 5 and 6 of 01-build-guide.md (powered with the measured V+) → only then connect.</text>
   <text x="70" y="1026" class="note"><tspan class="note-b">1</tspan>  Separate bridge wire from U2 to the 3.3 V wire. Solder the U2 end only after measuring X5:</text>
@@ -351,7 +351,7 @@
   <text x="70" y="1172" class="note"><tspan class="note-b">7</tspan>  The GND wire and the four NTC wires run under the ESP: lay them before the ESP goes in.</text>
   <text x="70" y="1194" class="note"><tspan class="note-b">8</tspan>  NTCs, optional and can be added later: R5–R7 10 kΩ 1 %, NTC 10 kΩ / B 3435 between NTCx and GND.</text>
   <text x="70" y="1212" class="note">    Supply GPIO32 (on only while measuring), measure on GPIO33, 35 and 34 (ADC1; ADC2 does not work with Wi-Fi).</text>
-  <text x="70" y="1230" class="note">    The radiator_ntc component currently reads 2 inputs; NTC3 follows when the component is adapted.</text>
+  <text x="70" y="1230" class="note">    All three inputs are read by esphome/intergas-hre-ntc.yaml.</text>
   <text x="70" y="1254" class="note"><tspan class="note-b">9</tspan>  X5 cable: fix the jacket with a cable tie through two holes in the board; the cores to the four stubs.</text>
   <text x="70" y="1276" class="note"><tspan class="note-b">10</tspan>  X5 cable, NTC cables and USB-C cable together through one opening at the bottom of the enclosure (gland with</text>
   <text x="70" y="1294" class="note">    multi-hole insert, or slot with grommet). Secure the cables inside the box so that pull does not reach the board.</text>
