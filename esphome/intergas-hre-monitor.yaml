@@ -848,7 +848,7 @@ text_sensor:
     entity_category: diagnostic
     disabled_by_default: true
 
-# Optional DS18B20 sensors on GPIO27 (see docs/01-build-guide.md, "The optional part of the schematic").
+# Optional DS18B20 sensors on GPIO27 (see docs/05-ntc-inputs.md, "Alternative: DS18B20 sensors").
 # one_wire:
 #   - platform: gpio
 #     pin: GPIO27

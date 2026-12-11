@@ -78,19 +78,13 @@ plausibly. The comparison with the boiler display is still open.
 
 ## Physical connection
 
-The adapter is described step by step in [docs/01-build-guide.md](./docs/01-build-guide.md) (written for the Xtreme X14
-connector; the adapter is the same). For the HRE read
-[docs/02-hardware.md](./docs/02-hardware.md) first: it covers connector X5, how to identify the
-pins and the signal voltage by measurement, and one preparation while soldering.
+The adapter (two optocouplers, two transistors, a regulator; an ESP32 on its own USB supply) is built on
+perfboard, step by step with parts list and wiring map, in [docs/01-build-guide.md](./docs/01-build-guide.md).
+Read [docs/02-hardware.md](./docs/02-hardware.md) before you connect it: it covers connector X5, how to
+identify the pins and the signal voltage by measurement.
 
-* Connector: Molex Mini-Fit Jr 2×2 housing with female terminals, the same type as on old ATX
-  power supplies ([housing 39-01-2040](https://www.conrad.nl/p/molex-39012040-mini-fit-jr-receptacle-housing-dual-row-4-circuits-ul-94v-2-natural-2448286),
-  [terminals 5556](https://www.conrad.nl/p/molex-39000078-100-pcs-mini-fit-female-crimp-terminal-tin-sn-over-copper-cu-plated-brass-16-awg-bag-2448254)).
-* Optocouplers: [4N25](https://www.conrad.nl/p/lite-on-optocoupler-fototransistor-4n25-dip-6-transistor-dc-1127375).
-* Controller: [NodeMCU-32S (ESP32)](https://docs.platformio.org/en/latest/boards/espressif32/nodemcu-32s.html)
-  or any ESP32-WROOM-32 board with GPIO16/17. The firmware requires chip revision 3.1 or newer;
-  for older chips remove the `advanced:` block under `esp32: framework:` in the configuration.
-* Power the ESP from its own USB supply, never from X5.
+Power the ESP from its own USB supply, never from X5. The firmware requires an ESP32 of chip revision
+3.1 or newer, see [docs/03-installation.md](./docs/03-installation.md#step-2-install-the-full-firmware).
 
 ## Schematics
 
@@ -99,11 +93,11 @@ The adapter schematic is designed with KiCad.
 
 ## Getting started
 
-1. Build the adapter: [docs/01-build-guide.md](./docs/01-build-guide.md), then measure X5 on your boiler
-   ([docs/02-hardware.md](./docs/02-hardware.md)).
-2. Check the link with the read-only probe: [esphome/intergas-hre-probe.yaml](./esphome/intergas-hre-probe.yaml).
-3. Install the firmware in ESPHome: [docs/03-installation.md](./docs/03-installation.md).
-4. Optional: [read-write variant](./docs/04-read-write.md) and [NTC inputs](./docs/05-ntc-inputs.md).
+1. Measure X5 on your boiler ([docs/02-hardware.md](./docs/02-hardware.md)) and build the adapter
+   ([docs/01-build-guide.md](./docs/01-build-guide.md)).
+2. Check the link with the read-only probe, then install the firmware in ESPHome
+   ([docs/03-installation.md](./docs/03-installation.md)).
+3. Optional: [read-write variant](./docs/04-read-write.md) and [NTC inputs](./docs/05-ntc-inputs.md).
 
 ## Documentation
 
@@ -111,8 +105,9 @@ The full index is [docs/README.md](./docs/README.md).
 
 | Topic | Document |
 |---|---|
-| Build the adapter | [docs/01-build-guide.md](./docs/01-build-guide.md), [docs/02-hardware.md](./docs/02-hardware.md) |
-| Install the firmware | [docs/03-installation.md](./docs/03-installation.md) |
+| Build the adapter | [docs/01-build-guide.md](./docs/01-build-guide.md) |
+| X5 connection: pinout, signal levels, measuring | [docs/02-hardware.md](./docs/02-hardware.md) |
+| Link test and firmware installation | [docs/03-installation.md](./docs/03-installation.md) |
 | Change boiler settings from Home Assistant | [docs/04-read-write.md](./docs/04-read-write.md) |
 | NTC inputs | [docs/05-ntc-inputs.md](./docs/05-ntc-inputs.md) |
 | Protocol and decoding | [docs/protocol.md](./docs/protocol.md), [docs/verification.md](./docs/verification.md) |

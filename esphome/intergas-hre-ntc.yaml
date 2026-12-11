@@ -1,10 +1,10 @@
-# Optional: the three NTC inputs of the adapter (docs/02-hardware.md, "NTC's").
+# Optional: the three NTC inputs of the adapter (docs/05-ntc-inputs.md).
 #
 #   GPIO32 -[ 10 kOhm ]-+- GPIO33 (NTC 1)     per input: supply -> R -> measuring point -> NTC -> GND
 #                       +-[ NTC ]- GND         NTC 10 kOhm at 25 C, B = 3435
 #   GPIO32 is the switched supply of the three dividers, GPIO34 = NTC 3, GPIO35 = NTC 2.
 #
-# Use as a package next to the main configuration, see README "Optional: three NTC inputs".
+# Use as a package next to the main configuration, see docs/05-ntc-inputs.md.
 # Plain ESPHome components only (adc, resistance, ntc); no external component. No 2-point
 # calibration: the temperatures are as accurate as the NTC and the 10 kOhm resistors.
 #

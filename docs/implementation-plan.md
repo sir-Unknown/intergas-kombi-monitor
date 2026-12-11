@@ -33,9 +33,9 @@ according to the rule ([02-hardware.md](./02-hardware.md#pinout)).
 
 | Step | Done when |
 |---|---|
-| Build the adapter ([02-hardware.md](./02-hardware.md#preparation-while-soldering)) | Bench checks passed (GPIO16 ≥ 2.5 V, no continuity between the two sides) |
+| Build the adapter ([01-build-guide.md](./01-build-guide.md#build-it-one-block-at-a-time)) | Bench checks passed (GPIO16 ≥ 2.5 V, no continuity between the two sides) |
 | Measure X5 ([02-hardware.md](./02-hardware.md#measuring-on-the-boiler-before-connecting)) | GND, V+, TX, RX and the resting level of V+ and TX known; bridge wire set for 3.3 V or 5 V. **Done** (November 2026): everything 3.3 V, bridge wire on U2 OUT |
-| Bench check again with the measured V+ ([02-hardware.md](./02-hardware.md#bench-checks)) | Block 6 passed with 3.3 V (GPIO16 and boiler RX wire ≥ 2.5 V) |
+| Bench check again with the measured V+ ([01-build-guide.md](./01-build-guide.md#block-6-bench-test-with-power)) | Block 6 passed with 3.3 V (GPIO16 and boiler RX wire ≥ 2.5 V) |
 | [intergas-hre-probe.yaml](../esphome/intergas-hre-probe.yaml) | One 32-byte reply per command (16 for `B2` if it is added later) in the log |
 
 ## Verification on the boiler
@@ -165,9 +165,4 @@ of a dependent value on the boiler itself (tested on the PC: `tests/test_hre_wri
 
 [intergas-hre-probe.yaml](../esphome/intergas-hre-probe.yaml) sends `S?`, `S2`, `V?`, `V1`, `HN`,
 `EN`, `REV` every 60 s (read commands only, no `P`, no test or reset commands) and logs all bytes in
-both directions. Use the same `secrets.yaml` as in [03-installation.md](./03-installation.md).
-
-```
-uvx esphome run esphome/intergas-hre-probe.yaml
-uvx esphome logs esphome/intergas-hre-probe.yaml --device <IP of the ESP>
-```
+both directions. How to run it: [03-installation.md](./03-installation.md#step-1-read-only-link-test).

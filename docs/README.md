@@ -9,23 +9,20 @@ Documents 01 to 05 are numbered in the order you need them; 04 and 05 are option
 
 | Document | Content |
 |---|---|
-| [01-build-guide.md](./01-build-guide.md) | Step-by-step adapter build on perfboard, bench test, link test |
-| [02-hardware.md](./02-hardware.md) | X5 connector, pinout, signal levels, measurements before connecting, HRE wiring map |
-| [03-installation.md](./03-installation.md) | Install the firmware with ESPHome, OTA encryption, migrating from an OTA password |
+| [01-build-guide.md](./01-build-guide.md) | Build the adapter on perfboard: parts and shop, wiring map, step-by-step blocks, bench test, X5 plug |
+| [02-hardware.md](./02-hardware.md) | Reference for the X5 connection: pinout, signal levels, measuring on the boiler, power, adapters of other projects |
+| [03-installation.md](./03-installation.md) | Read-only link test with the probe, then install the full firmware with ESPHome |
 | [04-read-write.md](./04-read-write.md) | Optional read-write variant: which settings, limits, safeguards |
-| [05-ntc-inputs.md](./05-ntc-inputs.md) | Optional package for the three NTC inputs of the adapter |
-| [../esphome/intergas-hre-probe.yaml](../esphome/intergas-hre-probe.yaml) | Read-only test configuration for the first connection: logs the raw bytes of every read command |
+| [05-ntc-inputs.md](./05-ntc-inputs.md) | Optional: three NTC inputs (parts, wiring, configuration), DS18B20 alternative |
 
 Recommended order:
 
-1. Solder the adapter as in [01-build-guide.md](./01-build-guide.md), with the preparation from
-   [02-hardware.md § Preparation while soldering](./02-hardware.md#preparation-while-soldering).
-2. Bench checks: [02-hardware.md](./02-hardware.md#bench-checks).
-3. Measure X5 on the boiler: [02-hardware.md § Measuring on the boiler](./02-hardware.md#measuring-on-the-boiler-before-connecting).
-4. Flash the [probe](../esphome/intergas-hre-probe.yaml) and log one full round.
-5. Compare the log with the boiler display, see
+1. Measure X5 on the boiler: [02-hardware.md § Measuring on the boiler](./02-hardware.md#measuring-on-the-boiler-before-connecting).
+2. Build the adapter with [01-build-guide.md](./01-build-guide.md), including the bench test.
+3. Link test with the [probe](../esphome/intergas-hre-probe.yaml): [03-installation.md § Step 1](./03-installation.md#step-1-read-only-link-test).
+4. Compare the log with the boiler display, see
    [implementation-plan.md § Verification on the boiler](./implementation-plan.md#verification-on-the-boiler).
-6. Install the full firmware: [03-installation.md](./03-installation.md).
+5. Install the full firmware: [03-installation.md § Step 2](./03-installation.md#step-2-install-the-full-firmware).
 
 ## Reference and background
 
